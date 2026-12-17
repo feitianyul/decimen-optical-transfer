@@ -124,7 +124,9 @@ test("inline markup in Html-suffixed values survives translation", () => {
       .filter(([path]) => path.endsWith("Html"))
       .map(([path, value]) => [path, tagsOf(value)]),
   );
-  assert.ok(want.size >= 2, "expected the hero and support-body Html keys");
+  // De-branded fork: the support card (and its Html key) is gone, so the hero
+  // headline is the remaining inline-markup value.
+  assert.ok(want.size >= 1, "expected at least one Html-valued key");
   for (const [code, catalog] of Object.entries(CATALOGS)) {
     for (const [path, value] of stringLeaves(catalog)) {
       if (!path.endsWith("Html")) continue;

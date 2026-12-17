@@ -15,7 +15,7 @@ import type { Plugin } from "vite";
  */
 export function licenseBanner(version: string): Plugin {
   const text =
-    `Decimen Optical Transfer v${version} — https://decimen.app — ` +
+    `Optical Transfer v${version} (de-branded build of the upstream receiver) — ` +
     `(c) 2026 Evan Crawley (Bash Alarmist) — SPDX-License-Identifier: AGPL-3.0-or-later — ` +
     `portions MIT: (c) 2026 Steve Dakh; Emscripten (see NOTICE) — ` +
     `Source: https://github.com/bashalarmistalt/decimen-optical-transfer`;

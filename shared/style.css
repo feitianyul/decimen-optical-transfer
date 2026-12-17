@@ -551,13 +551,6 @@ details.settings details.subsection .hint {
 
 /* The mark is inlined in every header (fill: currentColor), so it rides the
    accent token — and the standalone files keep it with no external request. */
-.brand-logo {
-  width: 22px;
-  height: 22px;
-  flex: none;
-  color: var(--accent);
-}
-
 .mode-badge,
 .mode-nav a {
   color: var(--muted);
@@ -1374,10 +1367,6 @@ details.settings details.subsection .hint {
     font-size: 11px;
     letter-spacing: 0.08em;
   }
-  .brand-logo {
-    width: 19px;
-    height: 19px;
-  }
   .home-shell {
     width: min(100% - 28px, 520px);
     padding-top: 46px;
@@ -1473,45 +1462,6 @@ details.settings details.subsection .hint {
     height: calc(100dvh - 108px);
     max-width: 100%;
   }
-}
-
-/* Support (hosted builds only — the standalone rewrite strips the footer link
-   and the module swap no-ops the post-transfer line). Quiet by design. */
-.support-card {
-  display: flex;
-  gap: 14px;
-  align-items: center;
-  margin: 26px auto 0;
-  padding: 14px 18px;
-  max-width: 460px;
-  background: var(--panel);
-  border: 1px solid var(--line);
-  border-radius: 12px;
-}
-.support-mug {
-  width: 28px;
-  height: 28px;
-  color: var(--accent);
-  flex: none;
-}
-.support-title {
-  margin: 0;
-  color: var(--text);
-}
-.support-text {
-  margin: 2px 0 0;
-  color: var(--muted);
-  font-size: 13px;
-}
-.support-text a,
-.support-after a,
-.site-footer .support-link {
-  color: var(--accent);
-}
-.support-after {
-  margin-top: 10px;
-  font-size: 13px;
-  text-align: center;
 }
 
 /* Post-transfer end actions: keep the two buttons side by side on phones —
