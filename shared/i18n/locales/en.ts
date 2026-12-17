@@ -147,6 +147,9 @@ export const messages: Messages = {
     title: "Receive",
     statusReady: "Ready to scan a file or text stream",
     startCamera: "Start camera",
+    startDisplay: "Start screen capture",
+    captureCancelled: "Screen sharing was cancelled.",
+    captureEnded: "Screen sharing stopped — press start to continue.",
     starting: "Starting…",
     noSignalQuestion: "Nothing happening?",
     progressZero: "0% · 0 frames",
@@ -170,6 +173,9 @@ export const messages: Messages = {
     metricBlockLen: "block len",
     metricTransfer: "transfer",
     settingsSummary: "Receive settings",
+    settingSource: "input source",
+    sourceCamera: "camera",
+    sourceDisplay: "screen / window",
     settingCamera: "camera",
     cameraAuto: "auto",
     cameraN: (n) => `camera ${n}`,
@@ -181,6 +187,10 @@ export const messages: Messages = {
     errSecureContext:
       "camera needs a secure context — this page must be served over https to " +
       "use the camera from another device. `npm run dev` already is.",
+    errDisplayUnsupported:
+      "this browser cannot share a screen — serve the page over https and use a " +
+      "Chromium browser, or switch the input source back to the camera.",
+    errDisplay: (message) => `screen capture: ${message}`,
     errPermissionDenied: "camera permission denied — allow it, then tap Start camera again.",
     errCameraGone:
       "that camera is no longer available — set camera back to auto and tap Start camera.",
@@ -188,9 +198,9 @@ export const messages: Messages = {
     errRestartFailed: "camera: could not restart after the switch — tap Start camera.",
     errLiveChangeRefused: "this camera refused a live change — restart to apply",
     cameraRefusedKeptPrevious: "that camera refused to start — kept the previous one",
-    cameraSearching: (resolution) => `camera ${resolution} — searching for a stream…`,
+    cameraSearching: (resolution) => `${resolution} — searching for a stream…`,
     cameraActual: (resolution, fps, askedFps, workers) =>
-      `camera ${resolution} @ ${fps} fps${askedFps === null ? "" : ` (asked ${askedFps})`} · ` +
+      `${resolution} @ ${fps} fps${askedFps === null ? "" : ` (asked ${askedFps})`} · ` +
       `${workers} decode worker${workers === 1 ? "" : "s"} · changes apply live`,
     progressBlocks: (percent, solved, k) => `${percent}% · ${solved}/${k} blocks`,
     framesDecoding: (frames) => `${frames} frames · decoding`,

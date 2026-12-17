@@ -86,6 +86,14 @@
         <details class="settings" id="settings">
           <summary data-i18n="receive.settingsSummary">Receive settings</summary>
           <div class="row">
+            <label><span data-i18n="receive.settingSource">input source</span>
+              <!-- Screen capture is the air-gapped deployment's input: a capture
+                   card or a video-call window on screen, no camera involved. -->
+              <select id="cfg-source">
+                <option value="camera" selected data-i18n="receive.sourceCamera">camera</option>
+                <option value="display" data-i18n="receive.sourceDisplay">screen / window</option>
+              </select>
+            </label>
             <label class="camera-pick"><span data-i18n="receive.settingCamera">camera</span>
               <!-- One option until the camera runs: browsers return blank
                    device labels before permission is granted, so the real

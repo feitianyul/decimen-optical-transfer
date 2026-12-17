@@ -173,6 +173,9 @@ export interface Messages {
     title: string; // h1 "Receive"
     statusReady: string;
     startCamera: string;
+    startDisplay: string; // "Start screen capture"
+    captureCancelled: string; // the user dismissed the picker
+    captureEnded: string; // browser's "Stop sharing" was pressed
     starting: string; // "Starting…"
     noSignalQuestion: string; // "Nothing happening?"
     progressZero: string; // "0% · 0 frames"
@@ -193,6 +196,9 @@ export interface Messages {
     metricBlockLen: string;
     metricTransfer: string;
     settingsSummary: string; // "Receive settings"
+    settingSource: string; // "input source": camera | display
+    sourceCamera: string;
+    sourceDisplay: string;
     settingCamera: string;
     cameraAuto: string; // the "auto" option
     cameraN: (n: number) => string; // unlabeled device fallback
@@ -202,6 +208,8 @@ export interface Messages {
     autoShowLabel: string; // "Show received files automatically"
     settingsApplied: string; // "Applied when the camera starts."
     errSecureContext: string;
+    errDisplayUnsupported: string; // no getDisplayMedia at all
+    errDisplay: (message: string) => string; // "screen capture: …"
     errPermissionDenied: string;
     errCameraGone: string;
     errCamera: (message: string) => string; // "camera: …"

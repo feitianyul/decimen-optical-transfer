@@ -72,6 +72,7 @@ const cfgWidth = document.getElementById("cfg-width") as HTMLSelectElement;
 const cfgCapFps = document.getElementById("cfg-capfps") as HTMLSelectElement;
 const cfgWorkers = document.getElementById("cfg-workers") as HTMLSelectElement;
 const cfgCamera = document.getElementById("cfg-camera") as HTMLSelectElement;
+const cfgSource = document.getElementById("cfg-source") as HTMLSelectElement;
 const cfgAutoShow = document.getElementById("cfg-autoshow") as HTMLInputElement;
 
 /**
@@ -105,6 +106,16 @@ cfgAutoShow.addEventListener("change", () => {
   }
 });
 const cameraActual = document.getElementById("camera-actual")!;
+// Switching the source tears the running one down: a track cannot become a
+// different surface, and the fountain state belongs to the surface it was
+// collected from.
+cfgSource.addEventListener("change", () => {
+  startBtn.textContent = startLabel();
+  const display = sourceIsDisplay();
+  cfgCamera.disabled = display;
+  cfgWidth.disabled = display;
+  if (stream && !done) endCapture(msg.receive.captureEnded);
+});
 const noSignalToast = document.getElementById("no-signal")!;
 const noSignalDialog = document.getElementById("no-signal-dialog") as HTMLDialogElement;
 const noSignalTips = document.getElementById("no-signal-tips")!;
@@ -519,30 +530,107 @@ async function populateCameraOptions() {
   cfgCamera.value = cameras.some((d) => d.deviceId === chosen) ? chosen : "";
 }
 
+/** The selected input source: this device's camera, or a display surface
+ *  (whole screen / one window / one tab) taken through getDisplayMedia. The
+ *  latter is the air-gapped deployment's input — a capture card's preview
+ *  window, or a video call carrying the sender's screen. */
+function sourceIsDisplay() {
+  return cfgSource.value === "display";
+}
+
+function startLabel() {
+  return sourceIsDisplay() ? msg.receive.startDisplay : msg.receive.startCamera;
+}
+
+/**
+ * Screen or window capture.
+ *
+ * Deliberately NOT routed through acquireCamera(): the hints there (1280 wide,
+ * height = width × 3/4, exact frame rate) describe what a phone camera should
+ * downscale to. A display surface is already pixel-exact, and coaxing the
+ * browser into re-sampling it to 1280×960 resamples the QR modules into mush.
+ * Ask for a frame rate and nothing else — the track's native resolution is the
+ * best resolution there is.
+ */
+async function acquireDisplay(): Promise<MediaStream> {
+  const fps = Number(cfgCapFps.value);
+  try {
+    return await navigator.mediaDevices.getDisplayMedia({
+      video: { frameRate: { ideal: fps } },
+      audio: false,
+    });
+  } catch (err) {
+    // A picker the user cancelled arrives as NotAllowedError — a refusal, not
+    // a bad constraint, so it must not be retried or reported as a fault.
+    if (err instanceof DOMException && err.name === "TypeError") {
+      return await navigator.mediaDevices.getDisplayMedia({ video: true, audio: false });
+    }
+    throw err;
+  }
+}
+
+/**
+ * Drop whatever is being captured and go back to before-start, so another
+ * source can be opened without a reload. Fired by the browser's own
+ * "Stop sharing" bar (track.onended) and by switching the source mid-capture.
+ * The fountain state goes with it: a stream resumed from a different capture
+ * surface is not the same stream.
+ */
+function endCapture(status: string) {
+  captureGen++;
+  stream?.getTracks().forEach((t) => t.stop());
+  stream = null;
+  video.srcObject = null;
+  clearInterval(statsTimer);
+  statsTimer = undefined;
+  preview.style.display = "none";
+  metricsEl.style.display = "none";
+  if (diagnosticsEl) diagnosticsEl.style.display = "none";
+  startBtn.style.display = "";
+  startBtn.disabled = false;
+  startBtn.textContent = startLabel();
+  setStatus(status);
+}
+
 async function start() {
-  if (!navigator.mediaDevices?.getUserMedia) {
+  const display = sourceIsDisplay();
+  const supported = display
+    ? navigator.mediaDevices?.getDisplayMedia
+    : navigator.mediaDevices?.getUserMedia;
+  if (!supported) {
     // On insecure origins the API doesn't exist AT ALL — this is the plain-
     // http-over-LAN case. localhost is exempt; other hosts need https.
-    showError(msg.receive.errSecureContext);
+    showError(display ? msg.receive.errDisplayUnsupported : msg.receive.errSecureContext);
     return;
   }
-  // Nothing on the page changes until the camera is actually running: the
+  // Nothing on the page changes until the source is actually running: the
   // error paths below all have to leave a usable Start button behind.
   startBtn.disabled = true;
   startBtn.textContent = msg.receive.starting;
   try {
-    stream = await acquireCamera(cameraSelection());
+    stream = display ? await acquireDisplay() : await acquireCamera(cameraSelection());
   } catch (err) {
     const denied = err instanceof DOMException && err.name === "NotAllowedError";
     const gone = err instanceof DOMException && err.name === "OverconstrainedError";
     offerRetry(
-      denied
-        ? msg.receive.errPermissionDenied
-        : gone
-          ? msg.receive.errCameraGone
-          : msg.receive.errCamera(err instanceof Error ? err.message : String(err)),
+      display
+        ? denied
+          ? msg.receive.captureCancelled
+          : msg.receive.errDisplay(err instanceof Error ? err.message : String(err))
+        : denied
+          ? msg.receive.errPermissionDenied
+          : gone
+            ? msg.receive.errCameraGone
+            : msg.receive.errCamera(err instanceof Error ? err.message : String(err)),
     );
     return;
+  }
+  if (display) {
+    // The browser draws its own "Stop sharing" bar; this is the only signal
+    // that it was pressed.
+    stream.getVideoTracks()[0]?.addEventListener("ended", () => {
+      if (!done && sourceIsDisplay()) endCapture(msg.receive.captureEnded);
+    });
   }
 
   startBtn.style.display = "none";
@@ -554,14 +642,27 @@ async function start() {
   await video.play().catch(() => undefined);
   syncPreviewAspect();
   const settings = stream.getVideoTracks()[0]?.getSettings();
+  // displaySurface ("monitor" | "window" | "browser") is Chrome-only and not
+  // in the DOM typings; it is still the only way to say WHICH surface the user
+  // picked, which is the first thing to check when nothing decodes.
+  const surface = (settings as { displaySurface?: string } | undefined)?.displaySurface;
   setStatus(
-    msg.receive.cameraSearching(`${settings?.width}×${settings?.height}@${settings?.frameRate}`),
+    msg.receive.cameraSearching(
+      `${surface ? `${surface} ` : ""}${settings?.width}×${settings?.height}@${settings?.frameRate}`,
+    ),
   );
 
   pool.resize(Number(cfgWorkers.value));
   reportCameraSettings();
-  void applyCameraExtras();
-  void populateCameraOptions();
+  // Lenses, focus modes and camera labels mean nothing to a display surface,
+  // and poking applyConstraints at one can downscale it.
+  if (display) {
+    cfgCamera.disabled = true;
+    cfgWidth.disabled = true;
+  } else {
+    void applyCameraExtras();
+    void populateCameraOptions();
+  }
   if (!settingsWired) {
     settingsWired = true;
     for (const el of [cfgWidth, cfgCapFps, cfgWorkers]) {
@@ -630,7 +731,7 @@ async function applyCameraExtras() {
  * element, not the stream, so the capture loop survives the swap).
  */
 async function switchCamera() {
-  if (done || !stream) return;
+  if (done || !stream || sourceIsDisplay()) return;
   cfgCamera.disabled = true; // one switch at a time
   const previous = stream.getVideoTracks()[0]?.getSettings().deviceId;
   for (const track of stream.getTracks()) track.stop();
@@ -679,11 +780,18 @@ async function applyReceiveSettings() {
   if (!track) return;
   const width = Number(cfgWidth.value);
   try {
-    await track.applyConstraints({
-      width: { ideal: width },
-      height: { ideal: Math.round((width * 3) / 4) },
-      frameRate: { ideal: Number(cfgCapFps.value) },
-    });
+    // A display surface is never re-scaled: applyConstraints with width/height
+    // makes the browser resample the frame, which is exactly what costs the
+    // decoder its modules. Frame rate is the one knob that still applies.
+    await track.applyConstraints(
+      sourceIsDisplay()
+        ? { frameRate: { ideal: Number(cfgCapFps.value) } }
+        : {
+            width: { ideal: width },
+            height: { ideal: Math.round((width * 3) / 4) },
+            frameRate: { ideal: Number(cfgCapFps.value) },
+          },
+    );
   } catch {
     // Some devices (notably iOS) refuse a live reconfigure. Keep the stream we
     // have rather than tearing down a transfer in progress.

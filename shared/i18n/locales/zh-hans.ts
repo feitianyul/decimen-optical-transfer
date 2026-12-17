@@ -141,6 +141,9 @@ export const messages: Messages = {
     title: "接收",
     statusReady: "准备扫描文件或文本流",
     startCamera: "启动摄像头",
+    startDisplay: "开始屏幕采集",
+    captureCancelled: "已取消屏幕共享。",
+    captureEnded: "屏幕共享已停止——点按开始可继续。",
     starting: "正在启动…",
     noSignalQuestion: "没有反应？",
     progressZero: "0% · 0 帧",
@@ -163,6 +166,9 @@ export const messages: Messages = {
     metricBlockLen: "块长度",
     metricTransfer: "传输",
     settingsSummary: "接收设置",
+    settingSource: "输入源",
+    sourceCamera: "摄像头",
+    sourceDisplay: "屏幕 / 窗口",
     settingCamera: "摄像头",
     cameraAuto: "自动",
     cameraN: (n) => `摄像头 ${n}`,
@@ -174,15 +180,19 @@ export const messages: Messages = {
     errSecureContext:
       "摄像头需要安全上下文——要在其他设备上使用摄像头，" +
       "此页面必须通过 https 提供。`npm run dev` 已满足此要求。",
+    errDisplayUnsupported:
+      "此浏览器无法采集屏幕——请通过 https 打开页面并使用 Chromium 内核的浏览器，" +
+      "或把输入源切回摄像头。",
+    errDisplay: (message) => `屏幕采集：${message}`,
     errPermissionDenied: "摄像头权限被拒绝——请先允许，然后再次点按“启动摄像头”。",
     errCameraGone: "该摄像头已不可用——请把摄像头设回“自动”，再点按“启动摄像头”。",
     errCamera: (message) => `摄像头：${message}`,
     errRestartFailed: "摄像头：切换后无法重新启动——请点按“启动摄像头”。",
     errLiveChangeRefused: "此摄像头拒绝实时更改——重新启动后生效",
     cameraRefusedKeptPrevious: "该摄像头无法启动——已保留之前的摄像头",
-    cameraSearching: (resolution) => `摄像头 ${resolution}，正在搜索数据流…`,
+    cameraSearching: (resolution) => `${resolution}，正在搜索数据流…`,
     cameraActual: (resolution, fps, askedFps, workers) =>
-      `摄像头 ${resolution} @ ${fps} fps${askedFps === null ? "" : `（请求 ${askedFps}）`} · ` +
+      `${resolution} @ ${fps} fps${askedFps === null ? "" : `（请求 ${askedFps}）`} · ` +
       `${workers} 个解码线程 · 更改实时生效`,
     progressBlocks: (percent, solved, k) => `${percent}% · ${solved}/${k} 块`,
     framesDecoding: (frames) => `${frames} 帧 · 解码中`,
