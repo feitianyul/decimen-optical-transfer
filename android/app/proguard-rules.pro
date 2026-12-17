@@ -1,0 +1,1 @@
+-keepclassmembers class app.opticaltransfer.receiver.** { *; }

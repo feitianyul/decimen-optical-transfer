@@ -11,3 +11,12 @@ scratch/
 dist-min/
 dist-min-stub/
 vite.config.stub.ts
+
+# 安卓：构建产物与"从 release/ 拷进来的页面"都不入库
+android/.gradle/
+android/build/
+android/app/build/
+android/local.properties
+android/app/src/main/assets/receiver.html
+*.jks
+*.keystore
