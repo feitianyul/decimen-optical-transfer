@@ -1,5 +1,9 @@
 # 光传输（Optical Transfer）自用改造版
 
+> **非官方改造版。** 本仓库是 [bashalarmistalt/decimen-optical-transfer](https://github.com/bashalarmistalt/decimen-optical-transfer) `v0.5.3` 的衍生版本，由本人修改，**与上游作者无关，也未获其背书**；问题请提在本仓库，不要打扰上游。
+>
+> 修改日期：**2026-12-17**。逐文件改动见 [`CHANGES.md`](CHANGES.md)，可用 `git diff v0.5.3..zh-cn` 复核。按 AGPL-3.0-or-later 第 5 条，此处声明：本仓库修改了上游文件并新增了文件，清单与日期以该文件为准。
+
 把文件变成一串二维码动画，用屏幕播放、摄像头或视频采集卡接收，从而在两个物理隔离的设备之间传文件。本项目基于上游 [decimen-optical-transfer](https://github.com/bashalarmistalt/decimen-optical-transfer) `v0.5.3` 改造，改造目标只有三条：**能采集另一块屏、只留中英文、体积尽量小**。
 
 三个产物都是**单文件 HTML**，双击即可用，不需要安装、不需要联网：
