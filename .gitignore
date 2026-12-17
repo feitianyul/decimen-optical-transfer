@@ -10,3 +10,4 @@ scratch/
 .verify/
 dist-min/
 dist-min-stub/
+vite.config.stub.ts
