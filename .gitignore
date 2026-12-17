@@ -5,3 +5,8 @@ dist/
 dist-standalone/
 artifacts/
 scratch/
+
+# 构建与验证脚本、中间产物不入库
+.verify/
+dist-min/
+dist-min-stub/

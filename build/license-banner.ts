@@ -13,12 +13,15 @@ import type { Plugin } from "vite";
  * but after costs nothing and can never risk quirks mode). Binary assets
  * (wasm, images) are left alone.
  */
-export function licenseBanner(version: string): Plugin {
-  const text =
-    `Optical Transfer v${version} (de-branded build of the upstream receiver) — ` +
-    `(c) 2026 Evan Crawley (Bash Alarmist) — SPDX-License-Identifier: AGPL-3.0-or-later — ` +
-    `portions MIT: (c) 2026 Steve Dakh; Emscripten (see NOTICE) — ` +
-    `Source: https://github.com/bashalarmistalt/decimen-optical-transfer`;
+export function licenseBanner(version: string, compact = false): Plugin {
+  const text = compact
+    ? `Optical Transfer v${version} · (c) 2026 Evan Crawley · ` +
+      `AGPL-3.0-or-later · MIT parts: Steve Dakh, Emscripten · ` +
+      `source: github.com/bashalarmistalt/decimen-optical-transfer`
+    : `Optical Transfer v${version} (de-branded build of the upstream receiver) — ` +
+      `(c) 2026 Evan Crawley (Bash Alarmist) — SPDX-License-Identifier: AGPL-3.0-or-later — ` +
+      `portions MIT: (c) 2026 Steve Dakh; Emscripten (see NOTICE) — ` +
+      `Source: https://github.com/bashalarmistalt/decimen-optical-transfer`;
   const comment = `/*! ${text} */\n`;
   const htmlComment = `<!-- ${text} -->`;
   return {
