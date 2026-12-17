@@ -98,7 +98,6 @@ export interface Messages {
     settingLayout: string;
     layout1: string; // "1 code"
     layout4: string; // "4 codes (2×2)"
-    layout9: string; // "9 codes (3×3)"
     settingDisplaySize: string;
     specTxRate: string;
     specFramePayload: string;
