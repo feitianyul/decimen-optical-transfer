@@ -484,9 +484,11 @@ async function startStream(revealStage = false) {
   const txFps = Number(cfgFps.value);
   const frameBytes = Number(cfgBytes.value);
   const ecc = cfgEcc.value as "L" | "M" | "Q" | "H";
-  // Grid layouts: 2, 4 or 6 independent fountain frames on screen at once,
-  // tiled as same-version QRs. Same header, same capacity math — each code is
-  // an ordinary frame, so the receiver's fountain needs no notion of "layout".
+  // Grid layouts: 1, 4 or 9 independent fountain frames on screen at once,
+  // tiled as same-version QRs in a square (1×1, 2×2, 3×3) so every cell keeps
+  // the same shape and aspect the single-code mode was tuned for. Same header,
+  // same capacity math — each code is an ordinary frame, so the receiver's
+  // fountain needs no notion of "layout".
   // Cells flip on staggered phases rather than all at once — see tick().
   const gridCodes = Number(cfgGrid.value) || 1;
   const { cols: gridCols, rows: gridRows } = gridDims(gridCodes);
