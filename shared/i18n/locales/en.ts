@@ -79,6 +79,7 @@ export const messages: Messages = {
     settingLayout: "layout",
     layout1: "1 code",
     layout4: "4 codes (2×2)",
+    layout9: "9 codes (3×3)",
     settingDisplaySize: "display size",
     specTxRate: "tx rate",
     specFramePayload: "frame payload",

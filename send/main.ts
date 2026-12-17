@@ -484,10 +484,13 @@ async function startStream(revealStage = false) {
   const txFps = Number(cfgFps.value);
   const frameBytes = Number(cfgBytes.value);
   const ecc = cfgEcc.value as "L" | "M" | "Q" | "H";
-  // Grid layouts: 1 or 4 independent fountain frames on screen at once, tiled
-  // as same-version QRs in a square (1×1, 2×2). A 3×3 grid was measured on a
-  // 2560×1440 display and never pays: it divides each code's pixels by 9 while
-  // decode success falls faster, so 4 codes beat 9 by ~2× at equal capture.
+  // Grid layouts: 1, 4 or 9 independent fountain frames on screen at once,
+  // tiled as same-version QRs in a square (1×1, 2×2, 3×3). The choice is
+  // governed by the *capture* rate on the far side, not by taste: a 60 fps
+  // window share is already frame-limited, and 4 codes at 3+ px/module beat 9
+  // by ~2× (measured on a 2560×1440 display). A 30 fps path — HDMI capture
+  // cards and most cameras — caps frames at 30, so the only lever left is
+  // codes per frame, and 9 wins there despite the finer modules.
   // Same header, same capacity math — each code is an ordinary frame, so the
   // receiver's fountain needs no notion of "layout".
   // Cells flip on staggered phases rather than all at once — see tick().

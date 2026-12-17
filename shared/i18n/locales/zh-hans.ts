@@ -75,6 +75,7 @@ export const messages: Messages = {
     settingLayout: "布局",
     layout1: "1 个码",
     layout4: "4 个码 (2×2)",
+    layout9: "9 个码 (3×3)",
     settingDisplaySize: "显示尺寸",
     specTxRate: "发送速率",
     specFramePayload: "帧载荷",
