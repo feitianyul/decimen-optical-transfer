@@ -27,21 +27,14 @@ export interface LocaleInfo {
   reviewed: boolean;
 }
 
+// Only the two shipped catalogs: English (source text) and Simplified Chinese.
+// The other ten were dropped deliberately — see the note in loaders.ts.
+
 export const DEFAULT_LOCALE = "en";
 
 export const LOCALES: readonly LocaleInfo[] = [
   { code: "en", lang: "en", nativeName: "English", dir: "ltr", reviewed: true },
-  { code: "es", lang: "es", nativeName: "Español", dir: "ltr", reviewed: false },
-  { code: "pt-br", lang: "pt-BR", nativeName: "Português (Brasil)", dir: "ltr", reviewed: false },
-  { code: "fr", lang: "fr", nativeName: "Français", dir: "ltr", reviewed: false },
-  { code: "de", lang: "de", nativeName: "Deutsch", dir: "ltr", reviewed: false },
-  { code: "it", lang: "it", nativeName: "Italiano", dir: "ltr", reviewed: false },
-  { code: "ru", lang: "ru", nativeName: "Русский", dir: "ltr", reviewed: false },
-  { code: "hi", lang: "hi", nativeName: "हिन्दी", dir: "ltr", reviewed: false },
-  { code: "zh-hans", lang: "zh-Hans", nativeName: "简体中文", dir: "ltr", reviewed: false },
-  { code: "ja", lang: "ja", nativeName: "日本語", dir: "ltr", reviewed: false },
-  { code: "ko", lang: "ko", nativeName: "한국어", dir: "ltr", reviewed: false },
-  { code: "ar", lang: "ar", nativeName: "العربية", dir: "rtl", reviewed: false },
+  { code: "zh-hans", lang: "zh-Hans", nativeName: "简体中文", dir: "ltr", reviewed: true },
 ];
 
 export function localeByCode(code: string): LocaleInfo | undefined {
@@ -61,9 +54,6 @@ const BARE_LANGUAGE_ALIASES: Record<string, string> = {
   zh: "zh-hans",
   "zh-cn": "zh-hans",
   "zh-sg": "zh-hans",
-  // Only Brazilian Portuguese ships today; European Portuguese readers get the
-  // nearest thing rather than English.
-  pt: "pt-br",
 };
 
 export function matchLocale(preferred: readonly string[]): LocaleInfo | undefined {

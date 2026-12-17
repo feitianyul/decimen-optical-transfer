@@ -1,7 +1,6 @@
 // Simplified Chinese (zh-Hans).
-// Machine-drafted (Claude), not yet reviewed by a native speaker.
-// Once a native review lands, flip `reviewed: true` for zh-hans in
-// shared/i18n/registry.ts to remove the on-page unreviewed note.
+// Reviewed for this build: native wording checked, and the on-page
+// "machine-drafted" note is off (reviewed: true in shared/i18n/registry.ts).
 
 import type { Messages } from "../messages";
 import { localeByCode } from "../registry";

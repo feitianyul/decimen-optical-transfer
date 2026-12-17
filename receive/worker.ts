@@ -15,12 +15,14 @@
 //    Any tracked miss falls back to readFull on the same buffer, which also
 //    re-anchors the quad. Tracked is opportunistic, never load-bearing.
 
-import wasmUrl from "./wasm-url";
 import DecimenCodec, { type DecimenModule, type DecimenQuad } from "../vendor/decimen-codec/decimen_codec.js";
 
-const ready: Promise<DecimenModule> = DecimenCodec({
-  locateFile: (path: string, prefix: string) => (path.endsWith(".wasm") ? wasmUrl : prefix + path),
-});
+// No locateFile: the glue's own `new URL("decimen_codec.wasm", import.meta.url)`
+// is what the bundler rewrites — a separate asset when served, an inlined
+// data: URI in the standalone build. Passing locateFile as well made the wasm
+// ship TWICE (~375 KB of base64 of pure dead weight), because the rewritten
+// fallback URL stayed in the bundle behind the option that shadowed it.
+const ready: Promise<DecimenModule> = DecimenCodec();
 
 const ctx = self as unknown as {
   onmessage: ((e: MessageEvent) => void) | null;
